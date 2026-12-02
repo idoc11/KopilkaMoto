@@ -33,6 +33,7 @@ export function normalizePrefs(p) {
     lock: src.lock === true,
     lockSince: src.lock === true ? num(src.lockSince) || Date.now() : 0,
     presets: normalizePresets(src.presets),
+    iosHintDismissed: src.iosHintDismissed === true,
   };
 }
 

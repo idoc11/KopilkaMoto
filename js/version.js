@@ -1,2 +1,2 @@
 // Версия приложения: показывается в «Настройках». Меняй вместе с version в package.json и VERSION в service-worker.js.
-export const APP_VERSION = '7.2.0';
+export const APP_VERSION = '7.3.0';
