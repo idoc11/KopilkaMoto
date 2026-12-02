@@ -5,6 +5,7 @@ import { APP_VERSION } from '../version.js';
 import { formatAgo } from './banners.js';
 import { app, cloneState, commit, savePrefs, storageOk, store, ui } from './context.js';
 import { confirmDialog, download, toast } from './notify.js';
+import { renderGoalList } from './goals.js';
 import { renderPresets } from './presets.js';
 
 export async function renderStorageInfo() {
@@ -29,6 +30,7 @@ export function renderSettings() {
   $('deadlineInput').value = s.deadline;
   $('apiUrl').value = app.prefs.apiUrl;
   $('lockToggle').checked = app.prefs.lock;
+  renderGoalList();
   renderPresets();
   $('backupInfo').textContent = app.prefs.lastBackupAt
     ? `Последняя копия: ${formatAgo(app.prefs.lastBackupAt)}.`
@@ -115,7 +117,13 @@ export function submitSettings(ev) {
     return;
   }
   const next = cloneState();
-  next.settings = { goal: core.roundMoney(goal), start: core.roundMoney(start), startDate, deadline };
+  next.settings = {
+    ...next.settings,
+    goal: core.roundMoney(goal),
+    start: core.roundMoney(start),
+    startDate,
+    deadline,
+  };
   if (commit(next)) {
     ui.showOnboarding = false;
     toast('Цель и сроки сохранены');

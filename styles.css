@@ -677,7 +677,9 @@ h2.page-title {
   margin-bottom: 6px;
 }
 .plan-week progress,
-.plan-week progress::-webkit-progress-bar {
+.goal-row progress,
+.plan-week progress::-webkit-progress-bar,
+.goal-row progress::-webkit-progress-bar {
   appearance: none;
   -webkit-appearance: none;
   display: block;
@@ -688,11 +690,13 @@ h2.page-title {
   background: var(--panel2);
   overflow: hidden;
 }
-.plan-week progress::-webkit-progress-value {
+.plan-week progress::-webkit-progress-value,
+.goal-row progress::-webkit-progress-value {
   border-radius: 5px;
   background: var(--green);
 }
-.plan-week progress::-moz-progress-bar {
+.plan-week progress::-moz-progress-bar,
+.goal-row progress::-moz-progress-bar {
   border-radius: 5px;
   background: var(--green);
 }
@@ -751,6 +755,39 @@ h2.page-title {
   border-radius: 999px;
   background: var(--red);
   transition: width var(--t-move) ease;
+}
+
+/* Другие цели */
+.goals {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.goal-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  font-size: 14px;
+}
+.goal-name {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.goal-sum {
+  color: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.goal-row progress,
+.goal-forecast {
+  grid-column: 1 / -1;
+}
+.goal-forecast {
+  margin: 0;
+}
+.goals-card > .hint {
+  margin-top: 12px;
 }
 
 /* Итоги */

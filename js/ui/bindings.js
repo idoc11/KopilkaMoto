@@ -7,6 +7,7 @@ import { ask, clearChat } from './chat.js';
 import { HISTORY_PAGE, app, savePrefs, ui } from './context.js';
 import { openAdd, resetForm, setKind, submitEntry } from './form.js';
 import { renderHistory } from './history.js';
+import { submitGoal } from './goals.js';
 import { toast } from './notify.js';
 import { bindPlan } from './plan.js';
 import { bindReport } from './report.js';
@@ -16,6 +17,7 @@ import { downloadRaw, submitApi, submitSettings } from './settings.js';
 import { THEME_NAMES, applyTheme } from './theme.js';
 
 export function bind() {
+  $('goalForm').addEventListener('submit', submitGoal);
   bindPlan();
   bindReport();
   $('entryForm').addEventListener('submit', submitEntry);
