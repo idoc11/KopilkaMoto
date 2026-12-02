@@ -27,7 +27,7 @@ test('план на неделю: сколько смен нужно, прогр
   const ctx = await env.context();
   const page = await open(ctx, env.base, { storage: shifts() });
   const lead = await page.textContent('#planLead');
-  assert.match(lead, /нужно ≈ 6 смен в неделю — сейчас у тебя ≈ 2\. Типичная смена — 3\s000\s₽/);
+  assert.match(lead, /нужно ≈ 6 смен в неделю — сейчас у тебя ≈ 2 смены\. Типичная смена — 3\s000\s₽/);
   assert.match(
     await page.textContent('#planWeekText'),
     /Эта неделя: \d+ сме\S* · [+−]\d[\d\s]*\s₽ из ≈ [\d\s]+\s₽ по плану/,
@@ -96,7 +96,10 @@ test('план: пустые состояния — нет смен, цель н
 test('план: хватает темпа и «смены не нужны»', async () => {
   const ctx = await env.context();
   let page = await open(ctx, env.base, { storage: shifts({ goal: 30000, deadline: shift(200) }) });
-  assert.match(await page.textContent('#planLead'), /Ты успеваешь: сейчас ≈ 2 смен в неделю при нужных 1/);
+  assert.match(
+    await page.textContent('#planLead'),
+    /Ты успеваешь: сейчас ≈ 2 смены в неделю, а нужно 1 смена/,
+  );
   page = await open(ctx, env.base, {
     storage: configured(
       { a: entry(shift(-1), 3000), o: entry(shift(-2), 90000, 'other') },

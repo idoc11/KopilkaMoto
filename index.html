@@ -62,6 +62,7 @@
     <link rel="modulepreload" href="./js/ui/router.js" />
     <link rel="modulepreload" href="./js/ui/settings.js" />
     <link rel="modulepreload" href="./js/ui/startup.js" />
+    <link rel="modulepreload" href="./js/ui/stats.js" />
     <link rel="modulepreload" href="./js/ui/sync.js" />
     <link rel="modulepreload" href="./js/ui/theme.js" />
     <link rel="modulepreload" href="./js/version.js" />
@@ -351,35 +352,13 @@
             </div>
           </div>
 
-          <h3 class="head">Итоги</h3>
-          <div class="card report-card">
-            <div class="report-tabs" role="group" aria-label="Период итогов">
-              <button class="btn small" type="button" id="reportWeek" aria-pressed="true">Неделя</button>
-              <button class="btn small" type="button" id="reportMonth" aria-pressed="false">Месяц</button>
-            </div>
-            <p class="report-text" id="reportText"></p>
-            <button class="btn small ghost" type="button" id="reportCopy">Скопировать</button>
-          </div>
-
-          <h3 class="head">Календарь смен</h3>
-          <div class="card calendar-card">
-            <div class="cal-wrap">
-              <div class="cal-days" aria-hidden="true">
-                <span>Пн</span><span>Ср</span><span>Пт</span><span>Вс</span>
-              </div>
-              <div class="cal-grid" id="calendarGrid" role="img" aria-label="Календарь смен"></div>
-            </div>
-            <p class="hint" id="calendarSummary"></p>
-          </div>
-
-          <details class="card insights" id="insightsCard">
-            <summary>
-              <span class="insights-title">Когда выгоднее работать</span>
-              <span class="insights-badge" id="insightsBadge" hidden></span>
-            </summary>
-            <p class="hint insights-lead" id="insightsLead"></p>
-            <ul class="spend insights-list" id="insightsList"></ul>
-          </details>
+          <a class="card stats-link" href="#stats">
+            <span>
+              <strong>Статистика</strong>
+              <span class="hint">Итоги недели и месяца, календарь смен, лучшие дни</span>
+            </span>
+            <span class="stats-arrow" aria-hidden="true">→</span>
+          </a>
 
           <div class="head">
             <h3>Отметки</h3>
@@ -462,6 +441,44 @@
               <button class="btn" id="cancelEntry" type="button" hidden>Отмена</button>
             </div>
           </form>
+        </section>
+
+        <!-- СТАТИСТИКА -->
+        <section class="page" id="page-stats" aria-labelledby="h-stats" hidden>
+          <div class="head">
+            <h2 id="h-stats" tabindex="-1">Статистика</h2>
+            <a class="btn small ghost" href="#home">← На главную</a>
+          </div>
+          <h3 class="head">Итоги</h3>
+          <div class="card report-card">
+            <div class="report-tabs" role="group" aria-label="Период итогов">
+              <button class="btn small" type="button" id="reportWeek" aria-pressed="true">Неделя</button>
+              <button class="btn small" type="button" id="reportMonth" aria-pressed="false">Месяц</button>
+            </div>
+            <p class="report-text" id="reportText"></p>
+            <button class="btn small ghost" type="button" id="reportCopy">Скопировать</button>
+          </div>
+
+          <h3 class="head">Календарь смен</h3>
+          <div class="card calendar-card">
+            <div class="cal-wrap">
+              <div class="cal-days" aria-hidden="true">
+                <span>Пн</span><span></span><span>Ср</span><span></span><span>Пт</span><span></span
+                ><span>Вс</span>
+              </div>
+              <div class="cal-grid" id="calendarGrid" role="img" aria-label="Календарь смен"></div>
+            </div>
+            <p class="hint" id="calendarSummary"></p>
+          </div>
+
+          <div class="head">
+            <h3>Когда выгоднее работать</h3>
+            <span class="insights-badge" id="insightsBadge" hidden></span>
+          </div>
+          <div class="card insights" id="insightsCard">
+            <p class="hint insights-lead" id="insightsLead"></p>
+            <ul class="spend insights-list" id="insightsList"></ul>
+          </div>
         </section>
 
         <!-- ИСТОРИЯ -->

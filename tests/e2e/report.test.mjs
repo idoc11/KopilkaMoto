@@ -21,12 +21,12 @@ const text = async (page) => (await page.textContent('#reportText')).replaceAll(
 test('итоги: неделя и месяц, переключение и копирование', async () => {
   const ctx = await env.context();
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
-  const page = await open(ctx, env.base, { storage: data() });
+  const page = await open(ctx, env.base, { storage: data(), hash: '#stats' });
   assert.equal(await page.getAttribute('#reportWeek', 'aria-pressed'), 'true');
   let t = await text(page);
   assert.match(t, /^Итоги недели \(/);
   assert.match(t, /Доход: 3 000 ₽, расходы: 500 ₽, итого: \+2 500 ₽\./);
-  assert.match(t, /Смен: 1 смена, в среднем 3 000 ₽, 8 ч, ≈ 375 ₽ в час\./);
+  assert.match(t, /1 смена — в среднем 3 000 ₽, 8 ч, ≈ 375 ₽ в час\./);
 
   await page.click('#reportMonth');
   assert.equal(await page.getAttribute('#reportMonth', 'aria-pressed'), 'true');
@@ -39,9 +39,10 @@ test('итоги: неделя и месяц, переключение и коп
   await page.waitForFunction(() => document.querySelector('#toastText').textContent === 'Итог скопирован');
   assert.equal((await page.evaluate(() => navigator.clipboard.readText())).replaceAll(' ', ' '), t);
 
-  // выбор периода не сбрасывается при перерисовке главной
+  // выбор периода не сбрасывается при переходах
   await page.click('[data-nav=history]');
   await page.click('[data-nav=home]');
+  await page.click('a[href="#stats"]');
   assert.match(await text(page), /^Итоги месяца/);
   assert.deepEqual(page.errors, []);
   await ctx.close();
@@ -49,7 +50,7 @@ test('итоги: неделя и месяц, переключение и коп
 
 test('итоги: пустое состояние и ошибка копирования', async () => {
   const ctx = await env.context();
-  const page = await open(ctx, env.base, { storage: configured() });
+  const page = await open(ctx, env.base, { storage: configured(), hash: '#stats' });
   assert.equal((await text(page)).trim(), 'Итоги недели: пока нет записей.');
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'clipboard', {
@@ -66,7 +67,7 @@ test('итоги: пустое состояние и ошибка копиров
 for (const theme of ['light', 'dark']) {
   test(`axe: «Итоги», тема ${theme}`, async () => {
     const ctx = await env.context({ colorScheme: theme });
-    const page = await open(ctx, env.base, { storage: data() });
+    const page = await open(ctx, env.base, { storage: data(), hash: '#stats' });
     const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     assert.deepEqual(
       res.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`),

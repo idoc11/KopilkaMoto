@@ -5,7 +5,7 @@ import { replay } from '../motion.js';
 import { renderBanners } from './banners.js';
 import { ui } from './context.js';
 
-export const PAGES = ['home', 'add', 'history', 'ai', 'settings'];
+export const PAGES = ['home', 'add', 'history', 'ai', 'settings', 'stats'];
 
 /** Обработчики экранов: enter — при показе, leave — при уходе, refresh — перерисовать при смене данных. */
 const pages = new Map();

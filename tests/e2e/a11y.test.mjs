@@ -17,7 +17,7 @@ const data = configured(
 );
 
 for (const theme of ['light', 'dark']) {
-  for (const page of ['home', 'add', 'history', 'ai', 'settings']) {
+  for (const page of ['home', 'add', 'history', 'ai', 'settings', 'stats']) {
     test(`axe: ${page}, тема ${theme} — без нарушений WCAG 2.1 AA`, async () => {
       const ctx = await env.context({ colorScheme: theme });
       const p = await open(ctx, env.base, { storage: data, hash: '#' + page });
@@ -50,7 +50,7 @@ test('онбординг доступен', async () => {
 
 test('узкий экран 320px: нигде нет горизонтальной прокрутки и вылезающих элементов', async () => {
   const ctx = await env.context({ viewport: { width: 320, height: 640 } });
-  for (const page of ['home', 'add', 'history', 'ai', 'settings']) {
+  for (const page of ['home', 'add', 'history', 'ai', 'settings', 'stats']) {
     const p = await open(ctx, env.base, { storage: data, hash: '#' + page });
     const overflow = await p.evaluate(() => {
       const w = document.documentElement.clientWidth;
