@@ -38,7 +38,7 @@ export function setupOnboarding() {
 
 function finishOnboarding(settings) {
   const next = cloneState();
-  next.settings = { ...settings };
+  next.settings = { ...next.settings, ...settings };
   if (!commit(next, { change: false })) return;
   ui.showOnboarding = false;
   renderHome();

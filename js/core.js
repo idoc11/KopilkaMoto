@@ -205,6 +205,28 @@ export function normalizeEntries(source) {
   return { entries, rejected };
 }
 
+export const MAX_EXTRA_GOALS = 5;
+export const MAX_GOAL_NAME = 30;
+
+/** Дополнительные цели: [{ id, name, amount }] в порядке очереди; битые записи отбрасываются. */
+export function normalizeGoals(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  const ids = new Set();
+  for (const g of list) {
+    if (!isPlainObject(g)) continue;
+    const name = typeof g.name === 'string' ? g.name.trim().slice(0, MAX_GOAL_NAME) : '';
+    const amount = roundMoney(g.amount);
+    if (!name || !(amount >= 1 && amount <= MAX_AMOUNT)) continue;
+    let id = typeof g.id === 'string' && /^[A-Za-z0-9_-]{1,24}$/.test(g.id) ? g.id : '';
+    for (let i = out.length + 1; !id || ids.has(id); i++) id = `g${i}`;
+    ids.add(id);
+    out.push({ id, name, amount });
+    if (out.length === MAX_EXTRA_GOALS) break;
+  }
+  return out;
+}
+
 export function defaultSettings(today) {
   return {
     goal: DEFAULT_GOAL,
@@ -233,15 +255,16 @@ export function normalizeSettings(source, today, { legacy = false } = {}) {
     deadline = addMonths(startDate, DEFAULT_PLAN_MONTHS);
     fixes.push('Дата цели была раньше даты начала — срок сдвинут на 4 месяца после начала.');
   }
-  return {
-    settings: {
-      goal: Number.isFinite(goal) && goal >= 1 && goal <= MAX_AMOUNT ? roundMoney(goal) : DEFAULT_GOAL,
-      start: Number.isFinite(start) && start >= 0 && start <= MAX_AMOUNT ? roundMoney(start) : 0,
-      startDate,
-      deadline,
-    },
-    fixes,
+  const settings = {
+    goal: Number.isFinite(goal) && goal >= 1 && goal <= MAX_AMOUNT ? roundMoney(goal) : DEFAULT_GOAL,
+    start: Number.isFinite(start) && start >= 0 && start <= MAX_AMOUNT ? roundMoney(start) : 0,
+    startDate,
+    deadline,
   };
+  // Дополнительные цели хранятся только когда они есть: у остальных формат данных прежний.
+  const goals = normalizeGoals(s.goals);
+  if (goals.length) settings.goals = goals;
+  return { settings, fixes };
 }
 
 /**
@@ -524,6 +547,13 @@ export function buildAiContext(state, today) {
     planDifference: Math.round(s.diff),
     incomePerHour: s.perHour === null ? null : Math.round(s.perHour),
     thisMonth: month,
+    otherGoals: goalsProgress(state, today).map((g) => ({
+      name: g.name,
+      amount: g.amount,
+      saved: g.saved,
+      progressPercent: Math.round(g.pct * 10) / 10,
+      forecastDate: g.forecast.status === 'ok' ? g.forecast.date : null,
+    })),
     forecastDate: (() => {
       const f = forecast(state, today);
       return f.status === 'ok' ? f.date : null;
@@ -639,7 +669,12 @@ export function forecastBoth(state, today) {
 
 /** Прогноз даты, когда при текущем темпе наберётся цель. */
 export function forecast(state, today) {
-  const left = state.settings.goal - balance(state);
+  return forecastToTarget(state, today, state.settings.goal, state.settings.deadline);
+}
+
+/** Прогноз до суммы target (общий баланс). Без deadline разница со сроком не считается. */
+export function forecastToTarget(state, today, target, deadline = null) {
+  const left = target - balance(state);
   if (left <= 0) return { status: 'done' };
   const win = paceWindow(state.entries, today);
   if (win === null) return { status: 'no-data' };
@@ -650,8 +685,42 @@ export function forecast(state, today) {
   const days = Math.ceil(left / pace);
   if (days > 365 * 20) return { status: 'too-far', pace };
   const date = addDays(today, days);
-  return { status: 'ok', pace, days, date, lateDays: daysBetween(state.settings.deadline, date) };
+  const result = { status: 'ok', pace, days, date };
+  if (deadline) result.lateDays = daysBetween(deadline, date);
+  return result;
 }
+
+export const extraGoals = (state) => state.settings.goals ?? [];
+
+/**
+ * Дополнительные цели идут по очереди после главной: накопления сначала закрывают главную цель,
+ * затем первую дополнительную и так далее. Для каждой — сколько накоплено, процент и прогноз даты.
+ */
+export function goalsProgress(state, today) {
+  const total = balance(state);
+  let from = state.settings.goal;
+  return extraGoals(state).map((g) => {
+    const target = roundMoney(from + g.amount);
+    const saved = roundMoney(Math.max(0, Math.min(g.amount, total - from)));
+    const item = {
+      id: g.id,
+      name: g.name,
+      amount: g.amount,
+      target,
+      saved,
+      left: roundMoney(g.amount - saved),
+      pct: (saved / g.amount) * 100,
+      done: saved >= g.amount,
+      forecast: forecastToTarget(state, today, target),
+    };
+    from = target;
+    return item;
+  });
+}
+
+/** Главная цель и все дополнительные вместе. */
+export const totalGoal = (state) =>
+  roundMoney(extraGoals(state).reduce((s, g) => s + g.amount, state.settings.goal));
 
 export function forecastBothText(state, today) {
   const forecasts = forecastBoth(state, today);

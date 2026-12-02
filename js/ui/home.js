@@ -6,6 +6,7 @@ import { renderBanners } from './banners.js';
 import { app, today, ui } from './context.js';
 import { entryItem } from './entries.js';
 import { toast } from './notify.js';
+import { renderGoals } from './goals.js';
 import { renderCalendar } from './calendar.js';
 import { renderInsights } from './insights.js';
 import { renderPlan } from './plan.js';
@@ -115,6 +116,7 @@ export function renderHome() {
       : [h('li', { className: 'empty', text: 'Пусто. Нажми «Доход», когда закроешь первую смену.' })]),
   );
   renderPresets();
+  renderGoals();
   renderPlan();
   renderReport();
   renderCalendar();

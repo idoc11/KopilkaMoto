@@ -3,7 +3,7 @@
 
 // VERSION меняй при каждом релизе. BUILD подставляет workflow публикации (хеш коммита),
 // поэтому при деплое через GitHub Actions кеш обновляется автоматически.
-const VERSION = 'v27';
+const VERSION = 'v28';
 const BUILD = 'dev';
 const PREFIX = 'kopilkamoto-';
 const CACHE = `${PREFIX}${VERSION}-${BUILD}`;
@@ -32,6 +32,7 @@ const SHELL = [
   './js/ui/entries.js',
   './js/ui/form.js',
   './js/ui/history.js',
+  './js/ui/goals.js',
   './js/ui/home.js',
   './js/ui/insights.js',
   './js/ui/notify.js',

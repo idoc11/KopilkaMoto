@@ -49,6 +49,7 @@
     <link rel="modulepreload" href="./js/ui/entries.js" />
     <link rel="modulepreload" href="./js/ui/form.js" />
     <link rel="modulepreload" href="./js/ui/history.js" />
+    <link rel="modulepreload" href="./js/ui/goals.js" />
     <link rel="modulepreload" href="./js/ui/home.js" />
     <link rel="modulepreload" href="./js/ui/notify.js" />
     <link rel="modulepreload" href="./js/ui/onboarding.js" />
@@ -281,6 +282,14 @@
           <div id="presetsHome" hidden>
             <h3 class="head">Частые расходы</h3>
             <div class="chips presets" id="quickSpend" role="group" aria-label="Записать частый расход"></div>
+          </div>
+
+          <div id="goalsWrap" hidden>
+            <h3 class="head">Другие цели</h3>
+            <div class="card goals-card">
+              <ul class="goals" id="goalsList"></ul>
+              <p class="hint" id="goalsNote"></p>
+            </div>
           </div>
 
           <h3 class="head">План на неделю</h3>
@@ -544,6 +553,35 @@
             <p class="field-error" id="settingsError" role="alert" hidden></p>
             <button class="btn primary wide" type="submit">Сохранить цель и сроки</button>
           </form>
+
+          <div class="card spaced">
+            <h3>Другие цели</h3>
+            <p class="hint">
+              Копи сразу на несколько вещей. Накопления закрывают главную цель, потом эти — по очереди сверху
+              вниз.
+            </p>
+            <ul class="raw-list preset-list" id="goalList"></ul>
+            <form id="goalForm" novalidate>
+              <div class="grid">
+                <label class="field"
+                  >Название
+                  <input type="text" id="goalName" maxlength="30" autocomplete="off" placeholder="Шлем" />
+                </label>
+                <label class="field"
+                  >Сумма, ₽
+                  <input
+                    type="text"
+                    id="goalAmount"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    placeholder="15 000"
+                  />
+                </label>
+              </div>
+              <p class="field-error" id="goalError" role="alert" hidden></p>
+              <button class="btn wide" type="submit">Добавить цель</button>
+            </form>
+          </div>
 
           <div class="card spaced">
             <h3>Частые расходы</h3>
