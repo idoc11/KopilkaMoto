@@ -5,7 +5,11 @@ import { MAX_SHIFTS_PER_WEEK, shiftsWord, weekProgress, weeklyPlan, whatIf } fro
 import { app, today, ui } from './context.js';
 
 const fmtShifts = (n) => `${n} ${shiftsWord(n)}`;
-const fmtPerWeek = (n) => (Math.round(n * 10) / 10).toLocaleString('ru-RU', { maximumFractionDigits: 1 });
+const fmtPerWeek = (n) => {
+  const r = Math.round(n * 10) / 10;
+  // Дробное число — «2,5 смены»; целое — по обычным правилам.
+  return `${r.toLocaleString('ru-RU', { maximumFractionDigits: 1 })} ${Number.isInteger(r) ? shiftsWord(r) : 'смены'}`;
+};
 
 const verdict = (lateDays) =>
   lateDays > 0
@@ -67,7 +71,7 @@ export function renderPlan() {
   } else if (p.neededRounded === 0) {
     lead.textContent = `Прочих доходов хватает — по плану можно без смен. Типичная смена — ${avg}.`;
   } else if (p.enough) {
-    lead.textContent = `Ты успеваешь: сейчас ≈ ${current} смен в неделю при нужных ${p.neededRounded}. Типичная смена — ${avg}.`;
+    lead.textContent = `Ты успеваешь: сейчас ≈ ${current} в неделю, а нужно ${fmtShifts(p.neededRounded)}. Типичная смена — ${avg}.`;
   } else {
     lead.textContent = `Чтобы успеть к сроку, нужно ≈ ${fmtShifts(p.neededRounded)} в неделю — сейчас у тебя ≈ ${current}. Типичная смена — ${avg}.`;
   }

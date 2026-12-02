@@ -7,10 +7,7 @@ import { app, today, ui } from './context.js';
 import { entryItem } from './entries.js';
 import { toast } from './notify.js';
 import { renderGoals } from './goals.js';
-import { renderCalendar } from './calendar.js';
-import { renderInsights } from './insights.js';
 import { renderPlan } from './plan.js';
-import { renderReport } from './report.js';
 import { renderPresets } from './presets.js';
 
 export function renderHome() {
@@ -118,9 +115,6 @@ export function renderHome() {
   renderPresets();
   renderGoals();
   renderPlan();
-  renderReport();
-  renderCalendar();
-  renderInsights();
   renderBanners();
   ui.flashId = null;
   if (fresh.length) setTimeout(() => toast(`Новая отметка: ${fresh.join(', ')}`), MOTION.markToast);

@@ -88,7 +88,7 @@ export function reportText(rep, fmtDate) {
   const lines = [`${title} (${fmtDate(rep.from)} — ${fmtDate(rep.to)})`];
   lines.push(`Доход: ${formatRub(rep.income)}, расходы: ${formatRub(rep.spent)}, итого: ${signed(rep.net)}.`);
   if (rep.shifts) {
-    let s = `Смен: ${rep.shifts} ${word(rep.shifts, 'смена', 'смены', 'смен')}, в среднем ${formatRub(Math.round(rep.avgShift))}`;
+    let s = `${rep.shifts} ${word(rep.shifts, 'смена', 'смены', 'смен')} — в среднем ${formatRub(Math.round(rep.avgShift))}`;
     if (rep.hours > 0) s += `, ${formatHours(rep.hours)}, ≈ ${formatRub(Math.round(rep.perHour))} в час`;
     lines.push(`${s}.`);
   }

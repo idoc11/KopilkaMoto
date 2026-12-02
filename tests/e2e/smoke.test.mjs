@@ -41,6 +41,13 @@ test('собранный сайт: нет ошибок на всех разде�
       );
       for (const p of ['home', 'add', 'history', 'ai', 'settings']) {
         await page.click(`[data-nav=${p}]`);
+        if (p === 'home') {
+          await page.click('a[href="#stats"]');
+          await page.waitForTimeout(80);
+          if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
+            problems.push(`горизонтальная прокрутка: stats ${viewport.width}px ${colorScheme}`);
+          await page.click('[data-nav=home]');
+        }
         await page.waitForTimeout(80);
         const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
         if (wide) problems.push(`горизонтальная прокрутка: ${p} ${viewport.width}px ${colorScheme}`);
