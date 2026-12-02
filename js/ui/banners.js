@@ -11,7 +11,18 @@ export function formatAgo(ts) {
   return `${when}, ${days} дн. назад`;
 }
 
+/** iPhone или iPad (iPadOS выдаёт себя за Mac, но с сенсорным экраном). */
+export function isIos(nav = navigator) {
+  return /iphone|ipad|ipod/i.test(nav.userAgent) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
+}
+
+/** Приложение открыто с экрана «Домой», а не во вкладке браузера. */
+export function isStandalone() {
+  return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+}
+
 export function renderBanners() {
+  $('iosBanner').hidden = app.prefs.iosHintDismissed || !isIos() || isStandalone();
   $('storageBanner').hidden = storageOk;
   const dw = ui.dataWarning;
   $('dataBanner').hidden = !dw;

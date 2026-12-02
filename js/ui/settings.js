@@ -2,7 +2,7 @@
 import * as core from '../core.js';
 import { $, h } from '../dom.js';
 import { APP_VERSION } from '../version.js';
-import { formatAgo } from './banners.js';
+import { formatAgo, isIos, isStandalone } from './banners.js';
 import { app, cloneState, commit, savePrefs, storageOk, store, ui } from './context.js';
 import { confirmDialog, download, toast } from './notify.js';
 import { renderGoalList } from './goals.js';
@@ -38,8 +38,8 @@ export function renderSettings() {
   renderStorageInfo();
   renderRawCopies();
   $('versionInfo').textContent = `Версия ${APP_VERSION}`;
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone = isStandalone();
+  const ios = isIos();
   $('installHint').textContent = standalone
     ? 'Приложение установлено.'
     : ios

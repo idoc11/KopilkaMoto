@@ -93,6 +93,11 @@ export function bind() {
     'click',
     () => ui.dataWarning?.rawKey && downloadRaw(ui.dataWarning.rawKey),
   );
+  $('iosBannerClose').addEventListener('click', () => {
+    app.prefs.iosHintDismissed = true;
+    savePrefs();
+    renderBanners();
+  });
   $('dataBannerClose').addEventListener('click', () => {
     ui.dataWarning = null;
     renderBanners();

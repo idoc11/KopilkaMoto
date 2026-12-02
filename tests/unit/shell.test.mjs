@@ -20,7 +20,8 @@ test('service worker кеширует все файлы приложения и 
   for (const f of await jsFiles()) assert.ok(shell.includes(f), `${f} нет в SHELL`);
   for (const f of (await readdir('fonts')).filter((x) => x.endsWith('.woff2')))
     assert.ok(shell.includes('fonts/' + f), `fonts/${f} нет в SHELL`);
-  for (const f of await readdir('images'))
+  // images/splash — экраны запуска iPhone, они нужны только при установке и в кеш не входят.
+  for (const f of (await readdir('images')).filter((x) => x !== 'splash'))
     assert.ok(shell.includes('images/' + f), `images/${f} нет в SHELL`);
   for (const f of await readdir('icons')) assert.ok(shell.includes('icons/' + f), `icons/${f} нет в SHELL`);
   assert.ok(shell.includes('styles.css') && shell.includes('index.html'));
@@ -80,6 +81,8 @@ test('все картинки из src/srcset в index.html существуют
   assert.ok(urls.has('./images/dream-bike-480.webp'));
   for (const url of urls) {
     await access(url.slice(2));
+    // Экраны запуска iPhone берёт один раз при установке — в офлайн-кеш их не кладём.
+    if (url.startsWith('./images/splash/')) continue;
     assert.ok(sw.includes(`'${url}'`), `${url} нет в SHELL service worker`);
   }
 });
